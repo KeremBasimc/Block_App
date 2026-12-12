@@ -5,6 +5,10 @@
 (function () {
     'use strict';
 
+    // Outside the Play app the page shows the "Get it on Google Play" gate
+    // (see the inline script in index.html), so the game never starts there.
+    if (window.BB_GATED) return;
+
     // ── Constants ──────────────────────────────
     const GRID_SIZE = 8;
     const POINTS_PER_BLOCK = 10;

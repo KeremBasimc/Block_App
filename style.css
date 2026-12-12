@@ -1593,3 +1593,90 @@ body.winter #main-menu::after {
     pointer-events: none;
     z-index: 0;
 }
+
+
+/* =========================================
+   Browser gate: "Get it on Google Play"
+   (html.gated is set by index.html outside the Play app)
+   ========================================= */
+#play-gate { display: none; }
+
+html.gated #main-menu,
+html.gated #app,
+html.gated #settings-btn,
+html.gated #settings-panel,
+html.gated #daily-popup { display: none !important; }
+
+html.gated #play-gate {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-primary);
+    background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(102, 126, 234, 0.13) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 20%, rgba(118, 75, 162, 0.13) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 85%, rgba(77, 150, 255, 0.09) 0%, transparent 55%);
+    overflow: hidden;
+    z-index: 300;
+}
+
+.gate-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 24px;
+    text-align: center;
+}
+
+.gate-text {
+    margin-top: 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.gate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 30px 14px 24px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.5), 0 0 60px rgba(102, 126, 234, 0.18);
+    transition: transform 0.2s ease;
+    animation: playBtnPulse 3s ease-in-out infinite;
+}
+.gate-btn:hover  { transform: scale(1.05) translateY(-3px); }
+.gate-btn:active { transform: scale(0.96); }
+
+.gate-btn-icon { width: 30px; height: 30px; fill: #fff; }
+
+.gate-btn-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 900;
+    line-height: 1.05;
+}
+.gate-btn-text small {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    opacity: 0.85;
+}
+
+.gate-note {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+}
