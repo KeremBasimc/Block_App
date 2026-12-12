@@ -1476,10 +1476,13 @@ body {
 
 /* Icy backgrounds */
 body.winter {
+    background-color: #070b24;
+    background-attachment: fixed;
     background-image:
+        radial-gradient(ellipse 90% 20% at 40% 4%, rgba(99, 230, 190, 0.12) 0%, transparent 70%),
         radial-gradient(ellipse at 20% 50%, rgba(77, 171, 247, 0.12) 0%, transparent 55%),
-        radial-gradient(ellipse at 80% 15%, rgba(102, 217, 232, 0.10) 0%, transparent 50%),
-        radial-gradient(ellipse at 50% 100%, rgba(165, 216, 255, 0.10) 0%, transparent 55%);
+        radial-gradient(ellipse at 50% 100%, rgba(165, 216, 255, 0.12) 0%, transparent 55%),
+        linear-gradient(180deg, #070b24 0%, #0d1640 60%, #13245e 100%);
 }
 body.winter #main-menu {
     background-image:
@@ -1497,6 +1500,7 @@ body.winter .play-btn {
     background-size: 200% 200%;
 }
 body.winter #grid-container {
+    background: rgba(6, 10, 30, 0.85);
     border-color: rgba(165, 216, 255, 0.22);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 40px rgba(77, 171, 247, 0.12),
                 inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -1536,7 +1540,6 @@ body.winter #grid-container {
    nothing sits on top of it (set from game.js as .snowcap). */
 body.winter .cell.snowcap::before,
 body.winter .piece-cell.snowcap::before,
-body.winter .fb::before,
 body.winter .menu-block::before {
     content: '';
     position: absolute;
