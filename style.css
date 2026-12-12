@@ -1421,3 +1421,172 @@ body {
 }
 #daily-close:hover  { transform: scale(1.04); }
 #daily-close:active { transform: scale(0.96); }
+
+/* =========================================
+   Winter Blast seasonal event
+   (active only while body has .winter)
+   ========================================= */
+.winter-banner.hidden,
+.daily-bonus.hidden { display: none; }
+
+.winter-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 22px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(77, 171, 247, 0.18) 0%, rgba(102, 217, 232, 0.10) 100%);
+    border: 1px solid rgba(165, 216, 255, 0.35);
+    box-shadow: 0 0 34px rgba(77, 171, 247, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    margin-top: -8px;
+}
+.wb-flake {
+    font-size: 1.35rem;
+    color: #d0ebff;
+    filter: drop-shadow(0 0 8px rgba(165, 216, 255, 0.9));
+    animation: wbSpin 6s linear infinite;
+}
+.wb-text { text-align: center; }
+.wb-title {
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, #ffffff 0%, #a5d8ff 55%, #66d9e8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.wb-sub {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #ffe27a;
+    margin-top: 2px;
+}
+@keyframes wbSpin { to { transform: rotate(360deg); } }
+
+.daily-bonus {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #a5d8ff;
+    margin: -12px 0 18px;
+}
+
+/* Icy backgrounds */
+body.winter {
+    background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(77, 171, 247, 0.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 15%, rgba(102, 217, 232, 0.10) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 100%, rgba(165, 216, 255, 0.10) 0%, transparent 55%);
+}
+body.winter #main-menu {
+    background-image:
+        radial-gradient(ellipse at 20% 45%, rgba(77, 171, 247, 0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 15%, rgba(177, 151, 252, 0.14) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 100%, rgba(165, 216, 255, 0.16) 0%, transparent 50%);
+}
+body.winter .menu-title span {
+    background: linear-gradient(135deg, #a5d8ff 0%, #66d9e8 45%, #ffffff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+body.winter .play-btn {
+    background: linear-gradient(135deg, #4c6ef5 0%, #15aabf 50%, #74c0fc 100%);
+    background-size: 200% 200%;
+}
+body.winter #grid-container {
+    border-color: rgba(165, 216, 255, 0.22);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 40px rgba(77, 171, 247, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Snowfall layer (pure decoration, never blocks touches) */
+#snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 60;
+}
+#snow span {
+    position: absolute;
+    top: -10px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    animation-name: snowFall, snowSway;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+    animation-direction: normal, alternate;
+}
+@keyframes snowFall { to { top: 105vh; } }
+@keyframes snowSway {
+    from { transform: translateX(-14px); }
+    to   { transform: translateX(14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #snow { display: none; }
+    .wb-flake { animation: none; }
+}
+
+
+/* Snow caps: same look as the Play Store event card. A block gets one when
+   nothing sits on top of it (set from game.js as .snowcap). */
+body.winter .cell.snowcap::before,
+body.winter .piece-cell.snowcap::before,
+body.winter .fb::before,
+body.winter .menu-block::before {
+    content: '';
+    position: absolute;
+    left: 3%;
+    right: -4%;
+    top: -9%;
+    height: 26%;
+    background: #fbfdff;
+    border-radius: 40% 60% 30% 45% / 90% 80% 30% 40%;
+    box-shadow: inset 0 -2px 0 rgba(165, 200, 240, 0.7), 0 1px 2px rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+}
+body.winter .piece-cell,
+body.winter .menu-block { position: relative; }
+/* cap is decoration on a live block only, not on drop previews */
+body.winter .cell.preview::before,
+body.winter .cell.clearing::before { display: none; }
+
+/* Cleared lines turn to glowing ice before they vanish */
+body.winter .cell.clearing {
+    animation: clearIce 0.4s ease forwards;
+}
+@keyframes clearIce {
+    0%   { opacity: 1; }
+    40%  { opacity: 1; background: linear-gradient(135deg, #ffffff, #c5e6ff 60%, #8fd3ff);
+           box-shadow: 0 0 18px rgba(165, 216, 255, 1), inset 0 0 8px #fff; }
+    100% { opacity: 0; background: #e7f5ff; box-shadow: 0 0 24px rgba(165, 216, 255, 0); }
+}
+
+
+/* Main menu during the event: aurora glow on top, snowbank at the bottom,
+   same scenery as the Play Store event card */
+body.winter #main-menu {
+    background-image:
+        radial-gradient(ellipse 90% 22% at 40% 8%, rgba(99, 230, 190, 0.20) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 18% at 60% 16%, rgba(177, 151, 252, 0.16) 0%, transparent 70%),
+        radial-gradient(ellipse at 50% 55%, rgba(77, 171, 247, 0.16) 0%, transparent 60%),
+        linear-gradient(180deg, #070b24 0%, #0d1640 55%, #13245e 100%);
+}
+body.winter #main-menu::after {
+    content: '';
+    position: absolute;
+    left: -15%;
+    right: -15%;
+    bottom: -9vh;
+    height: 18vh;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #f1f7ff 0%, #b9d4f5 100%);
+    box-shadow: 0 -6px 40px rgba(165, 216, 255, 0.35);
+    opacity: 0.92;
+    pointer-events: none;
+    z-index: 0;
+}

@@ -19,6 +19,35 @@
     const COINS_PER_SCORE = 100;    // 1 coin earned per this many points
     const DAILY_REWARD = 50;        // coins granted on daily check-in
 
+    // ── Winter Blast seasonal event ──
+    // Runs 20 Dec 2026 – 5 Jan 2027 in the player's local time. While it is on:
+    // snowfall + icy theme, a winter block palette and 2x coins (daily reward
+    // and end-of-game earnings). Add ?winter=1 to the URL to preview it.
+    const WINTER_START   = new Date(2026, 11, 20);   // inclusive
+    const WINTER_END     = new Date(2027, 0, 6);     // exclusive (end of 5 Jan)
+    const WINTER_PREVIEW = /[?&]winter=1(&|$)/.test(location.search);
+    const WINTER_PALETTE = [
+        '#4dabf7', // ice blue
+        '#66d9e8', // frost cyan
+        '#a5d8ff', // pale ice
+        '#ff4d5e', // holly red
+        '#2fb36d', // pine green
+        '#ffd43b', // candle gold
+        '#e64980', // winter berry
+        '#5c7cfa', // deep ice
+        '#b197fc', // aurora violet
+        '#63e6be', // aurora mint
+    ];
+
+    function isWinterEvent() {
+        const now = Date.now();
+        return WINTER_PREVIEW || (now >= WINTER_START.getTime() && now < WINTER_END.getTime());
+    }
+
+    function coinMultiplier() {
+        return isWinterEvent() ? 2 : 1;
+    }
+
     // Escalating praise words (index by "intensity")
     const PRAISE_WORDS = [
         'NICE!', 'GOOD!', 'GREAT!', 'SUPER!', 'AWESOME!',
@@ -185,6 +214,10 @@
     const dailyStreakEl   = document.getElementById('daily-streak');
     const dailyRewardEl   = document.getElementById('daily-reward-amt');
     const dailyCloseBtn   = document.getElementById('daily-close');
+    const dailyEmojiEl    = document.getElementById('daily-emoji');
+    const dailyBonusEl    = document.getElementById('daily-bonus');
+    const winterBanner    = document.getElementById('winter-banner');
+    const winterSubEl     = document.getElementById('winter-sub');
     // Settings
     const settingsBtn     = document.getElementById('settings-btn');
     const settingsPanel   = document.getElementById('settings-panel');
@@ -203,6 +236,7 @@
     }
 
     function getPalette() {
+        if (isWinterEvent()) return WINTER_PALETTE;
         return COLOR_PALETTES[currentPaletteIndex % COLOR_PALETTES.length];
     }
 
@@ -271,6 +305,23 @@
         }
     }
 
+    // Winter Blast: a block gets a snow cap when nothing sits on top of it,
+    // exactly like the blocks on the Play Store event card.
+    function updateSnowCaps() {
+        if (!isWinterEvent()) return;
+        for (let r = 0; r < GRID_SIZE; r++) {
+            for (let c = 0; c < GRID_SIZE; c++) {
+                const capped = !!grid[r][c] && (r === 0 || !grid[r - 1][c]);
+                cells[r][c].classList.toggle('snowcap', capped);
+            }
+        }
+    }
+
+    // Same rule for a piece shape (tray and drag ghost)
+    function pieceCellHasCap(cellSet, r, c) {
+        return isWinterEvent() && !cellSet.has(`${r - 1},${c}`);
+    }
+
     function renderGrid() {
         for (let r = 0; r < GRID_SIZE; r++) {
             for (let c = 0; c < GRID_SIZE; c++) {
@@ -285,6 +336,7 @@
                 cell.classList.remove('preview', 'preview-invalid', 'clearing');
             }
         }
+        updateSnowCaps();
     }
 
     function canPlace(piece, startR, startC) {
@@ -321,6 +373,7 @@
             cell.classList.add('filled', 'placed');
             setTimeout(() => cell.classList.remove('placed'), 260);
         }
+        updateSnowCaps();
 
         score += piece.cells.length * POINTS_PER_BLOCK;
         updateScore();
@@ -398,6 +451,7 @@
                 cells[r][c].classList.remove('clearing', 'filled');
                 cells[r][c].style.background = '';
             }
+            updateSnowCaps();
 
             // Check if entire board is now empty → AMAZING!
             const boardEmpty = grid.every(row => row.every(cell => cell === null));
@@ -595,6 +649,7 @@
                     cellEl.classList.add('piece-cell');
                     if (cellSet.has(`${r},${c}`)) {
                         cellEl.style.background = piece.color;
+                        if (pieceCellHasCap(cellSet, r, c)) cellEl.classList.add('snowcap');
                     } else {
                         cellEl.classList.add('empty-cell');
                     }
@@ -754,6 +809,7 @@
                 cellEl.classList.add('piece-cell');
                 if (cellSet.has(`${r},${c}`)) {
                     cellEl.style.background = piece.color;
+                    if (pieceCellHasCap(cellSet, r, c)) cellEl.classList.add('snowcap');
                 } else {
                     cellEl.classList.add('empty-cell');
                 }
@@ -847,14 +903,16 @@
         finalBestScoreEl.textContent = bestScore;
 
         // Award coins for this run (only the not-yet-awarded portion)
-        const earnedTotal = Math.floor(score / COINS_PER_SCORE);
+        const earnedTotal = Math.floor(score / COINS_PER_SCORE) * coinMultiplier();
         const delta = Math.max(0, earnedTotal - coinsAwardedThisGame);
         if (delta > 0) {
             coins += delta;
             coinsAwardedThisGame += delta;
             saveCoins();
         }
-        coinsEarnedEl.textContent = delta > 0 ? `+${delta} coins` : '';
+        coinsEarnedEl.textContent = delta > 0
+            ? `+${delta} coins${coinMultiplier() > 1 ? '  \u2744 2x Winter Bonus' : ''}`
+            : '';
 
         // Offer a revive (once per game, if affordable). Ad-ready hook below.
         reviveBtn.textContent = `♥ Revive – ${REVIVE_COST} coins`;
@@ -1000,7 +1058,7 @@
         let streak = parseInt(localStorage.getItem('bb_daily_streak') || '0', 10);
         streak = (last === yesterday) ? streak + 1 : 1;
 
-        const reward = DAILY_REWARD;
+        const reward = DAILY_REWARD * coinMultiplier();
         coins += reward;
         saveCoins();
         localStorage.setItem('bb_daily_streak', String(streak));
@@ -1008,7 +1066,39 @@
 
         dailyStreakEl.textContent = `Day ${streak} streak`;
         dailyRewardEl.textContent = `+${reward} coins`;
+        if (isWinterEvent()) {
+            dailyEmojiEl.textContent = '\u2744';
+            dailyBonusEl.classList.remove('hidden');
+        }
         dailyPopup.classList.remove('hidden');
+    }
+
+    // ── Winter Blast: theme, snowfall and menu banner ──
+    function setupWinterEvent() {
+        if (!isWinterEvent()) return;
+        document.body.classList.add('winter');
+
+        const msLeft = WINTER_END.getTime() - Date.now();
+        const daysLeft = Math.max(1, Math.ceil(msLeft / 86400000));
+        winterSubEl.textContent = (WINTER_PREVIEW && msLeft > 17 * 86400000)
+            ? '2x coins \u00b7 20 Dec \u2013 5 Jan'
+            : `2x coins \u00b7 ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`;
+        winterBanner.classList.remove('hidden');
+
+        const snow = document.createElement('div');
+        snow.id = 'snow';
+        snow.setAttribute('aria-hidden', 'true');
+        for (let i = 0; i < 36; i++) {
+            const f = document.createElement('span');
+            const size = 2 + Math.random() * 5;
+            f.style.left = `${Math.random() * 100}%`;
+            f.style.width = f.style.height = `${size}px`;
+            f.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+            f.style.animationDuration = `${8 + Math.random() * 10}s, ${3 + Math.random() * 3}s`;
+            f.style.animationDelay = `${-Math.random() * 18}s, ${-Math.random() * 6}s`;
+            snow.appendChild(f);
+        }
+        document.body.appendChild(snow);
     }
 
     function openSettings() {
@@ -1074,7 +1164,8 @@
         // Prevent context menu on long-press (mobile)
         document.addEventListener('contextmenu', e => e.preventDefault());
 
-        // Show main menu on launch, then run the daily check-in
+        // Seasonal event, then main menu, then the daily check-in
+        setupWinterEvent();
         showMainMenu();
         checkDailyReward();
     }
