@@ -1,5 +1,5 @@
 // Block Blaster! — Service Worker (Offline Cache)
-const CACHE_NAME = 'block-blast-v11';
+const CACHE_NAME = 'block-blast-v12';
 const ASSETS = [
     '/Block_App/',
     '/Block_App/index.html',
