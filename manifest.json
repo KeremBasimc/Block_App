@@ -23,13 +23,13 @@
             "purpose": "any"
         },
         {
-            "src": "/Block_App/icons/icon-192.png",
+            "src": "/Block_App/icons/icon-maskable-192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "maskable"
         },
         {
-            "src": "/Block_App/icons/icon-512.png",
+            "src": "/Block_App/icons/icon-maskable-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"

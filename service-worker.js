@@ -1,5 +1,5 @@
 // Block Blaster! — Service Worker (Offline Cache)
-const CACHE_NAME = 'block-blast-v10';
+const CACHE_NAME = 'block-blast-v11';
 const ASSETS = [
     '/Block_App/',
     '/Block_App/index.html',
@@ -8,6 +8,8 @@ const ASSETS = [
     '/Block_App/manifest.json',
     '/Block_App/icons/icon-192.png',
     '/Block_App/icons/icon-512.png',
+    '/Block_App/icons/icon-maskable-192.png',
+    '/Block_App/icons/icon-maskable-512.png',
 ];
 
 // Install — cache all assets
